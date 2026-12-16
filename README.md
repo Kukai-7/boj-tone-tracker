@@ -4,6 +4,22 @@
 
 Paste a sentence from a Bank of Japan (BoJ) monetary policy statement and a fine-tuned language model tells you whether its wording leans **hawkish** (tighter policy), **dovish** (easier policy) or **neutral**. A second tab scores every English *Statement on Monetary Policy* since 2013 and plots the resulting tone index against the Nikkei 225.
 
+## Policy and market stress
+
+I align 165 calendar months from January 2013 through September 2026. Select a month or use the arrow keys on the slider. The CSV export follows the selected window.
+
+| Track | What I measure |
+| --- | --- |
+| Policy | Mean statement tone in the month. Months without a meeting stay blank. |
+| Observed range | 100 × ln(monthly high / monthly low) for the Nikkei 225. |
+| Implied volatility | Monthly Nikkei VI close, in index points. |
+
+In my [Nikkei study](https://github.com/Kukai-7/nikkei-up-or-down), I used a 7.6% range cutoff. From January 2020 through August 2026, the next range widened in 30 of 42 months below that cutoff and 9 of 38 months at or above it. This retrospective comparison cannot establish a policy effect. Month-end observations include information unavailable on statement dates.
+
+I derived the market series from `nkx_levels.csv` and `nikkei_vi_monthly.csv` in the study archive. I matched the month labels without interpolating. September 2026 has no next-month result in the sample.
+
+## Running the tracker
+
 Everything runs in your browser: no server, no API key.
 
 *Un petit outil pour lire le ton de la Banque du Japon, phrase par phrase.*
