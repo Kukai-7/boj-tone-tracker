@@ -99,14 +99,16 @@ a{color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 </style>
-</head>
+<style>
+.wrap{max-width:1120px;padding-top:26px}h1{letter-spacing:-1.6px!important}.panel,.kpis{border-radius:18px}#desk{background:radial-gradient(ellipse at 86% -40%,#214763,transparent 65%),#0a1422;color:#f3f6fe;border-radius:23px;padding:clamp(14px,3vw,30px);margin-bottom:25px;box-shadow:0 12px 30px #0e22361a;font:13px/1.6 Inter,system-ui}#desk .capline{display:flex;align-items:center;justify-content:space-between;gap:8px}#desk .capline:first-child,#period{color:#8fdddb;font:11px var(--mono);letter-spacing:1px}#desk h2{color:white;font:500 clamp(20px,3vw,32px) Inter,system-ui;letter-spacing:-1px;margin:12px 0 18px}#desk button{background:#ffffff0b;border:1px solid #ffffff25;border-radius:8px;color:#d4deed;font:12px var(--mono);padding:7px 11px;cursor:pointer}#windows{display:flex;gap:4px}#desk button:hover,#desk button[aria-pressed=true]{background:#d4fff3;color:#0c2332}#desk .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:#b1c2d4;font-size:12px}#desk .gauges div{padding:10px 12px;background:#ffffff08;border:1px solid #ffffff12;border-radius:12px}#desk strong{display:block;font:500 clamp(16px,2.1vw,25px) var(--mono);margin-top:5px}#pulse{touch-action:pan-y;cursor:crosshair;margin:10px 0}#scrub{flex:1;min-width:40px;accent-color:#69dfc7}#observation{padding:15px 0;color:#e3eaf6}#desk details{border-top:1px solid #ffffff22;padding-top:11px;color:#b5c5d9}#desk summary,#desk a{cursor:pointer;color:#87e8da}#desk p{color:#b5c5d9}#period{white-space:nowrap}@media(max-width:550px){#desk .gauges div{padding:6px;font-size:10px}#desk .capline:first-child{font-size:9px}#desk button{padding:6px 8px}}
+</style></head>
 <body>
 <div class="wrap">
   <header>
     <div>
       <div class="kicker">Bank of Japan · NLP</div>
       <h1>BoJ Tone Tracker</h1>
-      <p class="sub">Hawkish or dovish? A language model reads monetary policy statements, entirely in your browser.</p>
+      <p class="sub">I compare the language of monetary policy with two measures of market stress.</p>
     </div>
     <nav role="tablist"><span class="pill"></span>
       <button role="tab" aria-selected="true" data-tab="time">Tone over time</button>
@@ -115,7 +117,15 @@ a{color:inherit}
   </header>
 
   <section id="time" class="on">
-    <div class="kpis" id="kpis"></div>
+    <div id="desk">
+<div class="capline"><span>● &nbsp; MONTHLY RESEARCH &nbsp; / &nbsp; NIKKEI 225</span><div id="windows"><button>3Y</button><button>5Y</button><button>All</button></div></div>
+<div class="capline"><h2>Policy & market stress</h2><b id="period"></b></div>
+<div class="gauges"><div>Statement tone<strong></strong></div><div>High–low range<strong></strong></div><div>Nikkei VI · pts<strong></strong></div></div>
+<svg id="pulse" role="img" aria-label="Monthly tone, high-low log range and implied volatility on separate scales"></svg>
+<div class="capline"><button id="backmo" aria-label="Previous month">←</button><input id="scrub" aria-label="Selected month" type="range" min="0" max="164" value="164"><button id="nextmo" aria-label="Next month">→</button></div>
+<div id="observation"></div>
+<details><summary>How I tested the 7.6% threshold · methods & data</summary><p>I average meeting scores within each calendar month. Blank months have no statement in this sample. The bars measure 100 × ln(high / low). The amber line shows the monthly Nikkei Volatility Index in points. I align by calendar month, so a month-end reading cannot describe conditions at the time of a meeting.</p><p id="audit"></p><p>I use the rounded cutoff from my Nikkei study to examine whether the next month's range widened. This is a retrospective check, not a directional forecast or a causal estimate. <a href="https://github.com/Kukai-7/nikkei-up-or-down" target="_blank">Study files ↗</a></p><button id="downloadmo">Export monthly comparison ↓</button></details>
+</div><div class="kpis" id="kpis"></div>
     <div class="panel">
       <div class="toolbar">
         <div class="seg" id="range">
@@ -364,6 +374,35 @@ document.querySelectorAll("#range button").forEach(b => b.onclick = () => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ($("#time").classList.contains("on")) drawChart(false); });
 dataP.then(() => { kpis(); show(location.hash === "#read" ? "read" : "time"); if (location.hash !== "#read") drawChart(true); });
-</script>
+dataP.then(({meetings})=>{
+const rows=[["2013-01",6.9353,23.29],["2013-02",5.4229,27.8],["2013-03",9.8404,25.67],["2013-04",16.9315,25.25],["2013-05",16.2191,36.6],["2013-06",10.0204,35.17],["2013-07",9.7608,28.67],["2013-08",9.2494,28.82],["2013-09",9.9992,26.36],["2013-10",7.3617,21.33],["2013-11",11.4587,22.96],["2013-12",7.688,22.84],["2014-01",9.0557,29.11],["2014-02",7.5572,25.93],["2014-03",7.5208,24.2],["2014-04",8.8133,22.51],["2014-05",5.4334,19.75],["2014-06",4.4028,17.34],["2014-07",4.266,16.02],["2014-08",5.7611,15.94],["2014-09",5.8678,17.55],["2014-10",12.9265,25.22],["2014-11",4.7165,23.8],["2014-12",7.8296,26.36],["2015-01",7.3082,21.67],["2015-02",8.825,20.55],["2015-03",6.2673,22.71],["2015-04",6.762,21.2],["2015-05",7.0055,18.47],["2015-06",4.7008,21.41],["2015-07",8.687,17.57],["2015-08",16.762,33.21],["2015-09",10.5256,32.19],["2015-10",9.9162,23.44],["2015-11",7.0059,21.65],["2015-12",7.5208,19.47],["2016-01",16.8196,31.72],["2016-02",18.6039,34.84],["2016-03",8.6572,22.71],["2016-04",12.965,27.55],["2016-05",7.6837,25.81],["2016-06",14.2819,29.67],["2016-07",11.449,26.6],["2016-08",6.2253,22.7],["2016-09",5.2099,22.14],["2016-10",5.3294,19.12],["2016-11",13.7296,19.36],["2016-12",7.2242,21.17],["2017-01",5.0451,20.75],["2017-02",3.7271,18.67],["2017-03",3.9342,18.55],["2017-04",5.6781,14.81],["2017-05",4.3635,13.9],["2017-06",3.1561,15.75],["2017-07",1.7187,13.88],["2017-08",4.2333,15.14],["2017-09",6.2544,15.5],["2017-10",8.125,15.11],["2017-11",6.2189,17.03],["2017-12",3.8801,16.03],["2018-01",4.5104,17.97],["2018-02",11.4547,22.09],["2018-03",7.3589,22.55],["2018-04",6.6131,16.16],["2018-05",4.9752,17.09],["2018-06",4.3211,19.4],["2018-07",6.6941,15.68],["2018-08",5.2631,15.08],["2018-09",9.0676,16.76],["2018-10",15.0185,26.28],["2018-11",6.1171,20.1],["2018-12",18.0583,29.32],["2019-01",8.2261,18.86],["2019-02",6.1815,16.78],["2019-03",4.4374,17.22],["2019-04",4.0674,16.76],["2019-05",7.4817,20.25],["2019-06",5.7815,16.78],["2019-07",3.8758,15.72],["2019-08",6.9431,18.1],["2019-09",7.9418,17.35],["2019-10",7.8281,14.25],["2019-11",3.8381,14.37],["2019-12",4.3776,14.8],["2020-01",5.2039,18.59],["2020-02",13.7311,42.81],["2020-03",28.3474,49.94],["2020-04",14.3324,31.39],["2020-05",12.1223,27.6],["2020-06",7.4051,29.12],["2020-07",5.619,25.96],["2020-08",5.7611,22.99],["2020-09",3.1987,23.7],["2020-10",3.3303,30.45],["2020-11",14.9984,22.38],["2020-12",4.7222,19.87],["2021-01",7.0639,28.63],["2021-02",10.5143,28.3],["2021-03",7.4052,21.04],["2021-04",6.1015,19.83],["2021-05",8.0511,20],["2021-06",5.8834,17],["2021-07",5.6312,22.93],["2021-08",4.7933,16.9],["2021-09",8.8799,21.4],["2021-10",7.7368,21.88],["2021-11",7.4094,29.13],["2021-12",5.3956,19.21],["2022-01",12.0705,25.22],["2022-02",7.8353,26.53],["2022-03",13.7524,21.98],["2022-04",6.5314,25.07],["2022-05",6.6581,19.81],["2022-06",10.6545,23.43],["2022-07",8.0773,18.93],["2022-08",5.965,19.91],["2022-09",10.4903,26.33],["2022-10",7.4408,22.95],["2022-11",5.2935,18.93],["2022-12",9.0892,19.92],["2023-01",6.9257,17.14],["2023-02",2.8257,16.4],["2023-03",7.5961,16.66],["2023-04",5.1571,15.22],["2023-05",8.6962,20],["2023-06",9.041,19.11],["2023-07",6.0154,18.32],["2023-08",6.8383,16.89],["2023-09",6.0037,18.4],["2023-10",6.4935,22.03],["2023-11",7.8375,16.57],["2023-12",4.9039,17.46],["2024-01",12.3333,18.96],["2024-02",9.496,19.23],["2024-03",7.1008,18.57],["2024-04",10.2483,20.47],["2024-05",4.7252,16.84],["2024-06",4.7306,16.13],["2024-07",12.0478,21.39],["2024-08",21.8934,21.32],["2024-09",12.2204,28.23],["2024-10",6.6931,25.75],["2024-11",5.3624,22.31],["2024-12",6.2291,21.79],["2025-01",5.7023,20.48],["2025-02",7.1774,27.32],["2025-03",7.267,28.15],["2025-04",15.8328,27.23],["2025-05",6.5873,23.74],["2025-06",9.042,24.59],["2025-07",6.8294,22.45],["2025-08",9.6242,22.27],["2025-09",9.1698,25.24],["2025-10",16.6838,28.22],["2025-11",8.7326,27.61],["2025-12",4.9802,23.77],["2026-01",6.6227,34.74],["2026-02",11.9391,27.33],["2026-03",14.3581,48.09],["2026-04",15.9925,28.58],["2026-05",11.5284,26.04],["2026-06",15.5617,38.3],["2026-07",17.4345,29.38],["2026-08",10.4466,27.83],["2026-09",6.6432,21.83]].map(([m,r,v])=>{let a=meetings.filter(x=>x.date.slice(0,7)===m);return [m,r,v,a.length?a.reduce((s,x)=>s+x.tone,0)/a.length:null,a.length]});
+let start=0,k=rows.length-1,chart=$('#pulse'),slider=$('#scrub'),width=0;
+const colors=['#beaaff','#55d9c0','#ffc169'],date=i=>new Date(rows[i][0]+'-01T12:00Z').toLocaleString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+function paint(){
+let w=width=chart.clientWidth;if(!w)return;let n=rows.length-start,step=(w-53)/n,x=i=>45+(i-start+.5)*step,svg='',sel=rows[k];
+chart.setAttribute('viewBox','0 0 '+w+' 306');
+let txt=(a,b,t,c='#93a8bf')=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" font-size="10" font-family="monospace">'+t+'</text>';
+[3,1,2].forEach((col,j)=>{
+let y=val=>12+j*92+67*(1-(val-lo)/(hi-lo)),vals=rows.slice(start).map(r=>r[col]).filter(a=>a!=null),hi=j?Math.ceil(Math.max(...vals)/5)*5:Math.max(.1,Math.ceil(Math.max(...vals.map(Math.abs))*10)/10),lo=j?0:-hi,c=colors[j],path='';
+for(let z of [lo,hi])svg+=txt(2,y(z)+3,z)+'<path d="M43 '+y(z)+'H'+w+'" stroke="#25354a"/>';
+if(j===0)svg+='<path d="M43 '+y(0)+'H'+w+'" stroke="#56677a"/>';
+if(j===1)svg+='<path d="M43 '+y(7.6)+'H'+w+'" stroke="#81ead6" stroke-dasharray="3 4" opacity=".8"/>'+txt(2,y(7.6)+3,'7.6','#81ead6');
+rows.forEach((r,i)=>{if(i<start||r[col]==null)return;let a=x(i),b=y(r[col]);if(j===2)path+=(path?'L':'M')+a+' '+b;else svg+='<path d="M'+a+' '+y(0)+'V'+b+'" stroke="'+c+'" stroke-width="'+Math.max(1,step*.68)+'" opacity="'+(i===k?1:.73)+'"/>'});
+if(path)svg+='<path d="'+path+'" stroke="'+c+'" stroke-width="2" fill="none"/>';
+if(sel[col]!=null)svg+='<circle cx="'+x(k)+'" cy="'+y(sel[col])+'" r="4" stroke="#101c2c" fill="'+c+'"/>';
+let b=document.querySelectorAll('#desk strong')[j];b.style.color=c;b.textContent=sel[col]==null?'N/A':(j===0&&sel[col]>0?'+':'')+sel[col].toFixed(j===0?3:2)+(j===1?'%':'')
+});
+let stride=Math.ceil(n/Math.max(2,Math.floor(w/90)));for(let i=start;i<rows.length-1;i+=stride)svg+=txt(Math.min(x(i)-10,w-57),299,date(i));
+chart.innerHTML=svg+'<path d="M'+x(k)+' 3V274" stroke="#fff" opacity=".38" stroke-dasharray="3 3"/>';
+slider.value=k;$('#period').textContent=date(k);$('#observation').textContent=(sel[4]?sel[4]+' statement'+(sel[4]>1?'s':'')+' scored. ':'No statement scored. ')+(sel[1]<7.6?'Below':'At or above')+' the 7.6% range cutoff. '+(rows[k+1]?'Next month: '+rows[k+1][1].toFixed(2)+'% ('+(rows[k+1][1]>sel[1]?'wider':'not wider')+').':'Next month outside the sample.');
+}
+function pick(i){k=Math.max(start,Math.min(rows.length-1,i));paint()}
+slider.oninput=()=>pick(+slider.value);$('#backmo').onclick=()=>pick(k-1);$('#nextmo').onclick=()=>pick(k+1);
+chart.onpointermove=chart.onpointerdown=e=>{if(e.pointerType==='touch'&&e.type==='pointermove')return;pick(start+Math.floor((e.clientX-chart.getBoundingClientRect().left-45)/(width-53)*(rows.length-start)))};
+let tabs=[...document.querySelectorAll('#windows button')];tabs.forEach((b,j)=>b.onclick=()=>{start=Math.max(0,rows.length-[36,60,rows.length][j]);slider.min=start;tabs.forEach(t=>t.setAttribute('aria-pressed',t===b));pick(k)});tabs[2].click();
+new ResizeObserver(paint).observe(chart);
+let test=rows.slice(0,-1).map((r,i)=>[r,rows[i+1]]).filter(([r])=>r[0]>='2020-01');$('#audit').textContent='January 2020 to August 2026, by observation month. '+[true,false].map(flag=>{let a=test.filter(([r])=>(r[1]<7.6)===flag);return (flag?'Below':'At or above')+' the threshold, the next range widened in '+a.filter(([r,s])=>s[1]>r[1]).length+' of '+a.length+' cases.'}).join(' ');
+$('#downloadmo').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['month,log_range_pct,nikkei_vi,mean_tone,statements\\n'+rows.slice(start).map(r=>r.join(',')).join('\\n')],{type:'text/csv'}));a.download='boj-nikkei.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+});</script>
 </body>
 </html>
